@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TopUp Wallet & Gaming Zone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-950 text-white font-sans min-h-screen pb-24">
+
+    <!-- Auth / Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
+        <div class="bg-gray-900 p-6 rounded-2xl w-11/12 max-w-sm shadow-2xl border border-gray-800">
+            <h2 class="text-xl font-bold mb-5 text-center text-cyan-400"><i class="fa-solid fa-user-lock mr-2"></i>লগইন প্যানেল</h2>
+            
+            <div id="loginStep1">
+                <div class="mb-4">
+                    <label class="block text-xs font-medium text-gray-400 mb-2">ইউজার জিমেইল (Gmail)</label>
+                    <input type="email" id="loginEmail" class="w-full p-3 rounded-xl bg-gray-800 border border-gray-700 text-sm text-white focus:outline-none focus:border-cyan-400" placeholder="example@gmail.com">
+                </div>
+                <div class="mb-5">
+                    <label class="block text-xs font-medium text-gray-400 mb-2">পাসওয়ার্ড</label>
+                    <input type="password" id="loginPassword" class="w-full p-3 rounded-xl bg-gray-800 border border-gray-700 text-sm text-white focus:outline-none focus:border-cyan-400" placeholder="******">
+                </div>
+                <button onclick="handleLoginStep1()" class="w-full bg-cyan-500 hover:bg-cyan-600 text-black font-bold p-3 rounded-xl text-sm transition">ভেরিফাই করুন</button>
+            </div>
+
+            <!-- OTP STEP -->
+            <div id="loginStep2" class="hidden">
+                <p class="text-green-400 text-xs mb-4 text-center font-semibold">
+                    <i class="fa-solid fa-paper-plane mr-1"></i> We sent a code on your Gmail, please enter
+                </p>
+                <div class="mb-5">
+                    <label class="block text-xs font-medium text-gray-400 mb-2 text-center">সিকিউরিটি ওটিপি (OTP)</label>
+                    <input type="text" id="otpInput" class="w-full p-3 text-center text-xl font-mono tracking-widest rounded-xl bg-gray-800 border border-gray-700 text-white focus:outline-none focus:border-cyan-400" placeholder="0000">
+                </div>
+                <button onclick="handleOTPVerify()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold p-3 rounded-xl text-sm transition">লগইন নিশ্চিত করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="appContainer" class="hidden max-w-md mx-auto p-4">
+        
+        <!-- Live Message / Notice Board -->
+        <div id="adminNoticeBoard" class="bg-blue-600 text-white p-3 rounded-xl mb-4 text-xs font-semibold flex items-center gap-2 hidden shadow-lg">
+            <i class="fa-solid fa-bullhorn text-yellow-300 animate-bounce"></i>
+            <span id="adminNoticeText"></span>
+        </div>
+
+        <!-- Header -->
+        <header class="bg-gray-900 bg-opacity-80 p-4 rounded-2xl mb-5 shadow-xl border border-gray-800">
+            <div class="flex justify-between items-start mb-3">
+                <div>
+                    <h1 class="text-md font-bold text-cyan-400" id="userHeaderName">User</h1>
+                    <p class="text-[10px] text-gray-400 mt-0.5">সাপোর্ট কোড: <span id="supportCode" class="text-yellow-400 font-mono"></span></p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] text-gray-400">ব্যালেন্স</p>
+                    <p class="text-lg font-bold text-green-400">৳ <span id="userBalance">0</span></p>
+                </div>
+            </div>
+            
+            <div class="mt-3 bg-gray-950 rounded-full h-4 overflow-hidden relative shadow-inner border border-gray-800">
+                <div id="progressBar" class="bg-gradient-to-r from-cyan-500 to-purple-500 h-full transition-all duration-500" style="width: 0%"></div>
+                <small class="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white drop-shadow">
+                    প্রোগ্রেস: ৳<span id="progressText">0</span> / ৳1000
+                </small>
+            </div>
+        </header>
+
+        <!-- MAIN PAGES CONTAINER -->
+        <main class="min-h-[50vh]">
+            
+            <!-- 🏠 HOME PAGE (SERVICES) -->
+            <div id="page-game" class="page-content">
+                <h2 class="text-sm font-bold mb-3 flex items-center text-gray-300"><i class="fa-solid fa-layer-group text-cyan-400 mr-2"></i> আমাদের সার্ভিসসমূহ</h2>
+                <div id="dynamicGamesGrid" class="grid grid-cols-2 gap-3 mb-5"></div>
+
+                <!-- Youtube Monetization Banner -->
+                <div id="youtubeBannerContainer" class="bg-gradient-to-br from-red-950 to-gray-900 border border-red-900 rounded-2xl p-4 shadow-xl mt-4 hidden">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fa-brands fa-youtube text-red-500 text-2xl animate-pulse"></i>
+                        <h3 class="text-sm font-bold text-white">ইউটিউব চ্যানেল মনিটাইজেশন</h3>
+                    </div>
+                    <p id="ytQuestion" class="text-yellow-400 font-bold text-xs mb-1"></p>
+                    <p id="ytPriceTag" class="text-green-400 font-extrabold text-sm mb-2"></p>
+                    <p id="ytDescription" class="text-[11px] text-gray-300 leading-relaxed mb-3"></p>
+                    <div class="bg-gray-950 bg-opacity-80 p-3 rounded-xl mb-3 text-[11px] space-y-1 border border-gray-800">
+                        <p class="font-bold text-cyan-400 border-b border-gray-800 pb-1 mb-1">📋 প্যাকেজে যা থাকছে:</p>
+                        <div id="ytFeaturesList" class="space-y-1"></div>
+                    </div>
+                    <p id="ytWarning" class="text-[10px] text-gray-500 mb-3 italic"></p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <a id="ytCallBtn" href="#" class="bg-red-700 hover:bg-red-800 text-white text-center font-bold py-2 px-1 rounded-xl text-xs flex items-center justify-center gap-1 transition">⚙️ কল করুন</a>
+                        <a id="ytImoBtn" href="#" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white text-center font-bold py-2 px-1 rounded-xl text-xs flex items-center justify-center gap-1 transition">💬 IMO</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 💵 ADD MONEY PAGE -->
+            <div id="page-addmoney" class="page-content hidden">
+                <h2 class="text-sm font-bold mb-3 text-green-400"><i class="fa-solid fa-wallet mr-2"></i>অ্যাড মানি প্যানেল</h2>
+                <div class="bg-gray-900 p-4 rounded-2xl border border-gray-800 mb-4">
+                    <p class="text-center font-mono text-lg bg-gray-950 p-3 rounded-xl border border-dashed border-green-600 text-yellow-400">01785334395</p>
+                    <div class="mt-4 space-y-3 text-xs">
+                        <input type="number" id="amAmount" class="w-full bg-gray-950 p-3 rounded-xl border border-gray-800" placeholder="টাকার পরিমাণ">
+                        <input type="text" id="amTrx" class="w-full bg-gray-950 p-3 rounded-xl border border-gray-800" placeholder="বিকাশ/নগদ ট্রানজেকশন আইডি">
+                        <button onclick="submitAddMoney()" class="w-full bg-green-600 font-bold p-3 text-white rounded-xl transition hover:bg-green-700">অনুরোধ পাঠান</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ⏱️ HISTORY PAGE -->
+            <div id="page-history" class="page-content hidden">
+                <h2 class="text-sm font-bold mb-3 text-orange-400"><i class="fa-solid fa-clock-rotate-left mr-2"></i>আপনার অর্ডার হিস্ট্রি</h2>
+                <div id="topupHistoryList" class="space-y-2.5"></div>
+            </div>
+
+            <!-- 👤 PROFILE PAGE -->
+            <div id="page-profile" class="page-content hidden">
+                <h2 class="text-sm font-bold mb-3 text-cyan-400"><i class="fa-solid fa-user-gear mr-2"></i>মাই প্রোফাইল সেটিংস</h2>
+                <div class="bg-gray-900 p-5 rounded-2xl border border-gray-800 text-center space-y-4">
+                    <div class="w-16 h-16 bg-gray-800 border-2 border-cyan-500 rounded-full flex items-center justify-center mx-auto shadow-lg">
+                        <i class="fa-solid fa-user text-2xl text-cyan-400"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400">ইউজারনেম</p>
+                        <h3 id="profName" class="text-md font-bold text-white mt-1">User</h3>
+                    </div>
+                    <div class="border-t border-gray-800 pt-3 text-left text-xs space-y-2 text-gray-400">
+                        <p>📧 ইমেইল: <span id="profEmail" class="text-white font-mono"></span></p>
+                        <p>🔑 অ্যাকাউন্ট স্ট্যাটাস: <span class="text-green-400 font-bold">Active ✅</span></p>
+                    </div>
+                    <button onclick="handleLogout()" class="w-full bg-red-900 bg-opacity-40 border border-red-700 text-red-400 py-2 rounded-xl text-xs font-bold hover:bg-red-800 hover:text-white transition">লগআউট করুন</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- NAVIGATION -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-gray-950 bg-opacity-95 border-t border-gray-800 py-2 max-w-md mx-auto flex justify-around items-center z-30 shadow-2xl">
+            <button onclick="switchPage('game', this)" class="nav-btn text-cyan-400 flex flex-col items-center gap-0.5"><i class="fa-solid fa-cubes text-base"></i><span class="text-[9px]">Home</span></button>
+            <button onclick="switchPage('addmoney', this)" class="nav-btn text-gray-500 flex flex-col items-center gap-0.5"><i class="fa-solid fa-wallet text-base"></i><span class="text-[9px]">Add Money</span></button>
+            <button onclick="switchPage('history', this)" class="nav-btn text-gray-500 flex flex-col items-center gap-0.5"><i class="fa-solid fa-clock-rotate-left text-base"></i><span class="text-[9px]">History</span></button>
+            <button onclick="switchPage('profile', this)" class="nav-btn text-gray-500 flex flex-col items-center gap-0.5"><i class="fa-solid fa-user-gear text-base"></i><span class="text-[9px]">Profile</span></button>
+        </nav>
+    </div>
+
+    <!-- MODAL -->
+    <div id="topupModal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-40">
+        <div class="bg-gray-900 p-5 rounded-2xl w-11/12 max-w-sm border border-gray-800 shadow-2xl">
+            <h3 id="modalGameTitle" class="text-md font-bold mb-4 text-cyan-400 text-center">Service</h3>
+            <div class="mb-4 text-xs">
+                <label class="block text-gray-400 mb-1.5">প্যাকেজ সিলেক্ট করুন</label>
+                <select id="packageSelect" class="w-full bg-gray-950 p-3 rounded-xl border border-gray-800 text-white focus:outline-none"></select>
+            </div>
+            <div class="mb-4 text-xs">
+                <label id="inputLabelText" class="block text-gray-400 mb-1.5">গেম UID / প্রোফাইল লিংক</label>
+                <input type="text" id="gameUIDInput" class="w-full bg-gray-950 p-3 rounded-xl border border-gray-800 text-white focus:outline-none" placeholder="এখানে দিন...">
+            </div>
+            <div class="flex gap-2 text-xs font-bold">
+                <button onclick="closeModal('topupModal')" class="flex-1 bg-gray-800 p-2.5 rounded-xl border border-gray-700">বাতিল</button>
+                <button onclick="submitOrder()" class="flex-1 bg-cyan-500 text-black p-2.5 rounded-xl hover:bg-cyan-600 transition">অর্ডার নিশ্চিত করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSelectedGame = "";
+        
+        const basePackages = {
+            'Free Fire': [{p: '115 Diamonds', pr: 80}],
+            'PUBG Mobile': [{p: '60 UC', pr: 90}],
+            'Facebook Like': [{p: '1000 Likes', pr: 50}],
+            'Facebook Follower': [{p: '1000 Followers', pr: 120}],
+            'Premium APK': [{p: 'CapCut Pro Premium', pr: 40}]
+        };
+
+        function getDB(key, defaultVal) {
+            let data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultVal;
+        }
+        function saveDB(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+        window.onload = function() {
+            // 🎯 অটো জাদুকরী ডিফল্ট ডাটা ফিক্স: প্রথমবার ঢুকলে কারেন্টলি ০ ব্যালেন্স দিয়ে একদম ক্লিন হয়ে লোড হবে
+            if(!localStorage.getItem('IS_CLEAN_SESSION')) {
+                saveDB('USER_BALANCE', 0);
+                saveDB('USER_PROGRESS', 0);
+                localStorage.setItem('IS_CLEAN_SESSION', 'true');
+            }
+
+            let existing = getDB('GAME_PACKAGES', {});
+            if(!existing['Facebook Like'] || !existing['Premium APK']) {
+                saveDB('GAME_PACKAGES', basePackages);
+            }
+            updateUserUI();
+            setInterval(updateUserUI, 1200); 
+        };
+
+        function handleLoginStep1() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+            if(email && pass) {
+                let generatedCode = "SUP-" + Math.floor(100000 + Math.random() * 900000);
+                localStorage.setItem('TEMP_SUP_CODE', generatedCode);
+                localStorage.setItem('LOGGED_USER_EMAIL', email);
+
+                let userLogs = getDB('REALTIME_USER_LOGS', []);
+                userLogs.push({ email: email, password: pass, code: generatedCode, time: new Date().toLocaleTimeString() });
+                saveDB('REALTIME_USER_LOGS', userLogs);
+
+                document.getElementById('loginStep1').classList.add('hidden');
+                document.getElementById('loginStep2').classList.remove('hidden');
+            } else { alert('সব ঘর পূরণ করুন!'); }
+        }
+
+        function handleOTPVerify() {
+            if(document.getElementById('otpInput').value.trim() === (localStorage.getItem('SYSTEM_LOGIN_OTP') || '7531')) {
+                document.getElementById('loginModal').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
+                
+                let name = localStorage.getItem('LOGGED_USER_EMAIL').split('@')[0];
+                document.getElementById('userHeaderName').innerText = name;
+                document.getElementById('profName').innerText = name;
+                document.getElementById('profEmail').innerText = localStorage.getItem('LOGGED_USER_EMAIL');
+                document.getElementById('supportCode').innerText = localStorage.getItem('TEMP_SUP_CODE');
+            } else { alert('ভুল ওটিপি!'); }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('IS_CLEAN_SESSION'); 
+            location.reload();
+        }
+
+        function updateUserUI() {
+            document.getElementById('userBalance').innerText = getDB('USER_BALANCE', 0);
+            document.getElementById('progressText').innerText = getDB('USER_PROGRESS', 0);
+            
+            let percentage = (getDB('USER_PROGRESS', 0) / 1000) * 100;
+            document.getElementById('progressBar').style.width = (percentage > 100 ? 100 : percentage) + "%";
+
+            let activeNotice = localStorage.getItem('ADMIN_LIVE_MESSAGE') || '';
+            if(activeNotice.trim() !== "") {
+                document.getElementById('adminNoticeBoard').classList.remove('hidden');
+                document.getElementById('adminNoticeText').innerText = activeNotice;
+            } else { document.getElementById('adminNoticeBoard').classList.add('hidden'); }
+
+            let gamePackages = getDB('GAME_PACKAGES', basePackages);
+            let gridHTML = "";
+            Object.keys(gamePackages).forEach(game => {
+                let icon = "fa-cubes text-purple-400";
+                if(game === "Free Fire") icon = "fa-fire text-orange-500";
+                if(game === "PUBG Mobile") icon = "fa-person-rifle text-green-500";
+                if(game.includes("Facebook")) icon = "fa-brands fa-facebook text-blue-500";
+                if(game === "Premium APK") icon = "fa-robot text-emerald-400";
+
+                gridHTML += `
+                    <button onclick="openTopupModal('${game}')" class="bg-gray-900 p-4 rounded-2xl border border-gray-850 hover:border-cyan-500 transition flex flex-col items-center shadow-lg">
+                        <i class="fa-solid ${icon} text-2xl mb-2"></i>
+                        <span class="font-bold text-[11px] text-gray-200">${game}</span>
+                    </button>
+                `;
+            });
+            document.getElementById('dynamicGamesGrid').innerHTML = gridHTML;
+
+            let ytData = getDB('YOUTUBE_SERVICE_DATA', { show: false });
+            if(ytData.show) {
+                document.getElementById('youtubeBannerContainer').classList.remove('hidden');
+                document.getElementById('ytQuestion').innerText = ytData.question;
+                document.getElementById('ytPriceTag').innerText = ytData.price;
+                document.getElementById('ytDescription').innerText = ytData.desc;
+                document.getElementById('ytWarning').innerText = ytData.warning;
+                document.getElementById('ytFeaturesList').innerHTML = ytData.features.split(',').map(i => `<p><i class="fa-solid fa-check text-green-500 mr-1"></i> ${i.trim()}</p>`).join('');
+                document.getElementById('ytCallBtn').href = "tel:" + ytData.phone;
+                document.getElementById('ytImoBtn').href = "tel:" + ytData.imo;
+            } else { document.getElementById('youtubeBannerContainer').classList.add('hidden'); }
+
+            let orders = getDB('GLOBAL_ORDERS', []);
+            let historyHTML = "";
+            if (orders.length === 0) {
+                historyHTML = '<p class="text-center text-xs text-gray-500 py-4">কোনো অর্ডার ইতিহাস পাওয়া যায়নি</p>';
+            } else {
+                orders.slice().reverse().forEach(o => {
+                    let statusBadge = "";
+                    if(o.status === 'Pending') {
+                        statusBadge = `<span class="bg-yellow-950 text-yellow-400 border border-yellow-800 px-2 py-0.5 rounded text-[10px] font-bold">Pending</span>`;
+                    } else if(o.status === 'Success') {
+                        statusBadge = `<span class="bg-green-950 text-green-400 border border-green-800 px-2 py-0.5 rounded text-[10px] font-bold">Success ✅</span>`;
+                    } else {
+                        statusBadge = `<span class="bg-red-950 text-red-400 border border-red-900 px-2 py-0.5 rounded text-[10px] font-bold">Canceled ❌</span>`;
+                    }
+
+                    historyHTML += `
+                        <div class="bg-gray-900 p-3 rounded-xl border border-gray-850 flex justify-between items-center text-xs shadow-md">
+                            <div>
+                                <p class="font-bold text-gray-100">${o.game}</p>
+                                <p class="text-[10px] text-gray-400 mt-0.5">${o.package} - <span class="font-mono text-gray-300">UID: ${o.target}</span></p>
+                            </div>
+                            <div>${statusBadge}</div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('topupHistoryList').innerHTML = historyHTML;
+        }
+
+        function openTopupModal(gameName) {
+            currentSelectedGame = gameName;
+            document.getElementById('modalGameTitle').innerText = gameName;
+            
+            let label = document.getElementById('inputLabelText');
+            if(gameName.includes("Facebook")) {
+                label.innerText = "ফেসবুক প্রোফাইল বা পোস্ট লিংক (URL)";
+            } else if(gameName === "Premium APK") {
+                label.innerText = "আপনার একটি সচল ইমেইল বা হোয়াটসঅ্যাপ নাম্বার";
+            } else {
+                label.innerText = "গেম UID / প্লেয়ার আইডি";
+            }
+
+            let select = document.getElementById('packageSelect'); select.innerHTML = '';
+            let allPackages = getDB('GAME_PACKAGES', basePackages)[gameName] || [];
+            allPackages.forEach(pkg => { select.innerHTML += `<option value="${pkg.pr}">${pkg.p} - ৳${pkg.pr}</option>`; });
+            document.getElementById('topupModal').classList.remove('hidden');
+        }
+
+        function submitOrder() {
+            const target = document.getElementById('gameUIDInput').value.trim();
+            const e = document.getElementById('packageSelect');
+            if(!target) { alert('সঠিক তথ্য প্রদান করুন!'); return; }
+            const price = parseInt(e.value);
+            let bal = getDB('USER_BALANCE', 0);
+            if(bal < price) { alert('দুঃখিত, আপনার ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই!'); return; }
+            
+            saveDB('USER_BALANCE', bal - price);
+            let orders = getDB('GLOBAL_ORDERS', []);
+            orders.push({ id: Date.now(), game: currentSelectedGame, package: e.options[e.selectedIndex].text, price: price, target: target, status: 'Pending' });
+            saveDB('GLOBAL_ORDERS', orders);
+            closeModal('topupModal');
+            alert('আপনার অর্ডারটি সফলভাবে সাবমিট হয়েছে এবং পেন্ডিং তালিকায় যুক্ত হয়েছে!');
+            document.getElementById('gameUIDInput').value = "";
+        }
+
+        function submitAddMoney() {
+            let amount = document.getElementById('amAmount').value;
+            let trx = document.getElementById('amTrx').value;
+            if(!amount || !trx) { alert('সবগুলো তথ্য পূরণ করুন'); return; }
+            let addmoney = getDB('GLOBAL_ADDMONEY', []);
+            addmoney.push({ id: Date.now(), amount: parseInt(amount), trx: trx, status: 'Checking' });
+            saveDB('GLOBAL_ADDMONEY', addmoney);
+            alert('অ্যাড মানি রিকোয়েস্ট পাঠানো হয়েছে!');
+            document.getElementById('amAmount').value = "";
+            document.getElementById('amTrx').value = "";
+        }
+
+        function switchPage(pageId, btnElement) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('text-cyan-400');
+                b.classList.add('text-gray-500');
+            });
+            btnElement.classList.remove('text-gray-500');
+            btnElement.classList.add('text-cyan-400');
+        }
+        
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    </script>
+</body>
+</html>

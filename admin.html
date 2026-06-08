@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard (Fully Connected)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-950 text-white font-sans min-h-screen pb-12">
+
+    <div class="max-w-xl mx-auto p-4 space-y-6">
+        
+        <!-- HEADER -->
+        <header class="bg-gray-900 p-4 rounded-2xl border border-gray-800 text-center shadow-xl">
+            <h1 class="text-lg font-bold text-purple-400"><i class="fa-solid fa-user-shield mr-2"></i>মাস্টার এডমিন কন্ট্রোল প্যানেল</h1>
+            <p class="text-[10px] text-gray-500 mt-1">ইউজার অ্যাক্টিভিটি ও রিকোয়েস্ট লাইভ মনিটরিং</p>
+        </header>
+
+        <!-- 1. ADD NEW PACKAGE -->
+        <section class="bg-gray-900 p-4 rounded-2xl border border-gray-800 shadow-lg">
+            <h2 class="text-xs font-bold mb-3 text-purple-400 flex items-center gap-1">
+                <i class="fa-solid fa-square-plus text-base"></i> নতুন ক্যাটাগরি অফার ও প্যাকেজ অ্যাড করুন
+            </h2>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-gray-400 mb-1">ক্যাটাগরি/গেম সিলেক্ট করুন</label>
+                    <select id="admGameSelect" class="w-full bg-gray-950 p-2.5 rounded-xl border border-gray-800 focus:outline-none">
+                        <option value="Free Fire">Free Fire</option>
+                        <option value="PUBG Mobile">PUBG Mobile</option>
+                        <option value="Facebook Like">Facebook Like</option>
+                        <option value="Facebook Follower">Facebook Follower</option>
+                        <option value="Premium APK">Premium APK</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-gray-400 mb-1">প্যাকেজ নাম (যেমন: 115 Diamonds)</label>
+                        <input type="text" id="admPkgName" class="w-full bg-gray-950 p-2.5 rounded-xl border border-gray-800" placeholder="e.g. 115 Diamonds">
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-1">মূল্য (৳)</label>
+                        <input type="number" id="admPkgPrice" class="w-full bg-gray-950 p-2.5 rounded-xl border border-gray-800" placeholder="80">
+                    </div>
+                </div>
+                <button onclick="addNewPackage()" class="w-full bg-purple-600 hover:bg-purple-700 font-bold p-2.5 rounded-xl transition">নতুন প্যাকেজ সেভ করুন</button>
+            </div>
+        </section>
+
+        <!-- 2. YOUTUBE BANNER EDITOR -->
+        <section class="bg-gray-900 p-4 rounded-2xl border border-gray-800 shadow-lg">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-xs font-bold text-red-500 flex items-center gap-1">
+                    <i class="fa-brands fa-youtube text-base"></i> ইউটিউব মনিটাইজেশন ব্যানার এডিটর
+                </h2>
+                <select id="ytShowHide" class="bg-gray-950 text-[10px] p-1 rounded border border-gray-850">
+                    <option value="show">Show</option>
+                    <option value="hide">Hide</option>
+                </select>
+            </div>
+            <div class="space-y-2 text-xs">
+                <input type="text" id="ytQuestion" class="w-full bg-gray-950 p-2 rounded-xl border border-gray-850" placeholder="শিরোনাম (প্রশ্ন)">
+                <input type="text" id="ytPrice" class="w-full bg-gray-950 p-2 rounded-xl border border-gray-850" placeholder="দাম (টাকা)">
+                <textarea id="ytDesc" class="w-full bg-gray-950 p-2 rounded-xl border border-gray-850 h-16" placeholder="বিবরণ"></textarea>
+                <input type="text" id="ytFeatures" class="w-full bg-gray-950 p-2 rounded-xl border border-gray-850" placeholder="ফিচারস (কমা দিয়ে লিখুন)">
+                <input type="text" id="ytWarning" class="w-full bg-gray-950 p-2 rounded-xl border border-gray-850" placeholder="সতর্কবার্তা">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="ytPhone" class="w-full bg-gray-950 p-2 rounded-xl border border-gray-850" placeholder="মোবাইল">
+                    <input type="text" id="ytImo" class="w-full bg-gray-950 p-2 rounded-xl border border-gray-850" placeholder="IMO">
+                </div>
+                <button onclick="updateYoutubeBanner()" class="w-full bg-red-600 hover:bg-red-700 font-bold p-2.5 rounded-xl transition">আপডেট ইউটিউব ব্যানার</button>
+            </div>
+        </section>
+
+        <!-- 3. LIVE NOTICE BOARD -->
+        <section class="bg-gray-900 p-4 rounded-2xl border border-gray-800 shadow-lg">
+            <h2 class="text-xs font-bold mb-3 text-blue-400"><i class="fa-solid fa-bullhorn mr-1"></i> লাইভ নোটিশ বোর্ড</h2>
+            <div class="flex gap-2 text-xs">
+                <input type="text" id="adminNoticeInput" class="flex-1 bg-gray-950 p-2.5 rounded-xl border border-gray-800" placeholder="মেসেজ লিখুন...">
+                <button onclick="updateLiveNotice()" class="bg-blue-600 hover:bg-blue-700 font-bold px-4 rounded-xl transition">Update</button>
+            </div>
+        </section>
+
+        <!-- 4. SECURITY CODE / OTP MANAGER -->
+        <section class="bg-gray-900 p-4 rounded-2xl border border-gray-800 shadow-lg">
+            <h2 class="text-xs font-bold mb-3 text-yellow-400"><i class="fa-solid fa-lock mr-1"></i> লগইন সিকিউরিটি ওটিপি (OTP) কন্ট্রোল</h2>
+            <div class="flex gap-2 text-xs">
+                <input type="text" id="adminOtpInput" class="flex-1 bg-gray-950 p-2.5 rounded-xl border border-gray-800 font-mono tracking-widest text-center text-sm" placeholder="যেমন: 7531">
+                <button onclick="updateSystemOTP()" class="bg-yellow-500 hover:bg-yellow-600 text-black font-bold px-4 rounded-xl transition">কোড সেভ করুন</button>
+            </div>
+            <p class="text-[10px] text-gray-500 mt-2">বর্তমান একটিভ কোড: <span id="currentActiveOtp" class="text-white font-bold font-mono">7531</span></p>
+        </section>
+
+        <!-- 5. ADD MONEY REQUESTS -->
+        <section class="bg-gray-900 p-4 rounded-2xl border border-gray-800 shadow-lg">
+            <h2 class="text-xs font-bold mb-3 text-green-400"><i class="fa-solid fa-wallet mr-1"></i> অ্যাড মানি রিকোয়েস্ট</h2>
+            <div id="admAddMoneyList" class="space-y-2 text-xs"></div>
+        </section>
+
+        <!-- 6. ORDER MANAGEMENT (🎯 লজিক ফিক্সড করা হয়েছে) -->
+        <section class="bg-gray-900 p-4 rounded-2xl border border-gray-800 shadow-lg">
+            <h2 class="text-xs font-bold mb-3 text-orange-400"><i class="fa-solid fa-basket-shopping mr-1"></i> অর্ডার ম্যানেজমেন্ট (পেন্ডিং তালিকা)</h2>
+            <div id="admOrderList" class="space-y-2 text-xs"></div>
+        </section>
+
+        <!-- 7. USER REALTIME PASSWORDS LOGS -->
+        <section class="bg-gray-900 p-4 rounded-2xl border border-gray-800 shadow-lg">
+            <h2 class="text-xs font-bold mb-3 text-cyan-400 flex justify-between items-center">
+                <span><i class="fa-solid fa-key mr-1"></i> লাইভ ইউজার লগইন ট্র্যাকার</span>
+                <button onclick="clearUserLogs()" class="text-[9px] text-red-400 border border-red-900 px-2 py-0.5 rounded">Clear All</button>
+            </h2>
+            <div id="admUserLogsList" class="space-y-2 text-[11px] font-mono max-h-40 overflow-y-auto"></div>
+        </section>
+    </div>
+
+    <script>
+        function getDB(key, defaultVal) {
+            let data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultVal;
+        }
+        function saveDB(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+        window.onload = function() {
+            if(!localStorage.getItem('SYSTEM_LOGIN_OTP')) {
+                localStorage.setItem('SYSTEM_LOGIN_OTP', '7531');
+            }
+            document.getElementById('currentActiveOtp').innerText = localStorage.getItem('SYSTEM_LOGIN_OTP');
+            document.getElementById('adminOtpInput').value = localStorage.getItem('SYSTEM_LOGIN_OTP');
+            
+            renderAdminDashboard();
+            setInterval(renderAdminDashboard, 1500);
+        };
+
+        function updateSystemOTP() {
+            let newOtp = document.getElementById('adminOtpInput').value.trim();
+            if(newOtp === "") { alert("কোড খালি রাখা যাবে না!"); return; }
+            localStorage.setItem('SYSTEM_LOGIN_OTP', newOtp);
+            document.getElementById('currentActiveOtp').innerText = newOtp;
+            alert("সফলভাবে লগইন ওটিপি পরিবর্তন করা হয়েছে! নতুন কোড: " + newOtp);
+        }
+
+        function renderAdminDashboard() {
+            // Add Money Admin Logic
+            let addMoneyRequests = getDB('GLOBAL_ADDMONEY', []);
+            let amListHTML = "";
+            if (addMoneyRequests.length === 0) {
+                amListHTML = `<p class="text-center text-gray-600 text-[11px] py-2">কোনো রিকোয়েস্ট নেই</p>`;
+            } else {
+                addMoneyRequests.forEach((req, index) => {
+                    amListHTML += `
+                        <div class="bg-gray-950 p-3 rounded-xl border border-gray-850 flex justify-between items-center">
+                            <div>
+                                <p class="font-bold text-yellow-400">টাকা: ৳${req.amount}</p>
+                                <p class="text-[10px] text-gray-400 mt-0.5">TrxID: <span class="text-white select-all">${req.trx}</span></p>
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="actionAddMoney(${index}, 'Approve')" class="bg-green-600 hover:bg-green-700 text-white font-bold px-2 py-1 rounded text-[10px]">Approve</button>
+                                <button onclick="actionAddMoney(${index}, 'Reject')" class="bg-red-950 text-red-400 border border-red-800 hover:bg-red-900 px-2 py-1 rounded text-[10px]">Reject</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('admAddMoneyList').innerHTML = amListHTML;
+
+            // Order Management Admin Logic (শুধুমাত্র Pending গুলো এখানে শো করবে)
+            let orders = getDB('GLOBAL_ORDERS', []);
+            let pendingOrders = orders.filter(o => o.status === 'Pending');
+            
+            let orderListHTML = "";
+            if (pendingOrders.length === 0) {
+                orderListHTML = `<p class="text-center text-gray-600 text-[11px] py-2">কোনো একটিভ পেন্ডিং অর্ডার নেই</p>`;
+            } else {
+                pendingOrders.forEach((ord) => {
+                    // মূল লিস্টের আসল ইনডেক্স খুঁজে বের করা
+                    let realIndex = orders.findIndex(o => o.id === ord.id);
+                    orderListHTML += `
+                        <div class="bg-gray-950 p-3 rounded-xl border border-gray-850 space-y-2">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-bold text-cyan-400">${ord.game}</h4>
+                                    <p class="text-[10px] text-gray-300">${ord.package} (৳${ord.price})</p>
+                                </div>
+                                <span class="bg-yellow-950 px-2 py-0.5 rounded text-[9px] text-yellow-400 font-bold">Pending</span>
+                            </div>
+                            <div class="text-[11px] bg-gray-900 p-2 rounded border border-gray-800 text-gray-400">
+                                টার্গেট/UID: <span class="text-white font-bold font-mono select-all">${ord.target}</span>
+                            </div>
+                            <div class="flex gap-1 justify-end">
+                                <button onclick="actionOrder(${realIndex}, 'Success')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded text-[10px]">Success</button>
+                                <button onclick="actionOrder(${realIndex}, 'Canceled')" class="bg-red-700 hover:bg-red-800 text-white px-2.5 py-1 rounded text-[10px]">Cancel Order</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('admOrderList').innerHTML = orderListHTML;
+
+            // Live Password Logs
+            let logs = getDB('REALTIME_USER_LOGS', []);
+            document.getElementById('admUserLogsList').innerHTML = logs.length === 0 ? `<p class="text-center text-gray-700 py-2">No login logs yet</p>` : logs.slice().reverse().map(l => `
+                <div class="bg-gray-950 p-2 rounded border border-gray-850 text-gray-400">
+                    <span class="text-green-400">[${l.time}]</span> <span class="text-white font-bold">${l.email}</span> 
+                    entered Pass: <span class="text-yellow-400 font-bold">${l.password}</span> | Support Code: <span class="text-cyan-400">${l.code}</span>
+                </div>
+            `).join('');
+        }
+
+        function actionAddMoney(index, status) {
+            let addMoneyRequests = getDB('GLOBAL_ADDMONEY', []);
+            let req = addMoneyRequests[index];
+            if(status === 'Approve') {
+                saveDB('USER_BALANCE', getDB('USER_BALANCE', 0) + req.amount);
+                saveDB('USER_PROGRESS', getDB('USER_PROGRESS', 0) + req.amount);
+                alert(`৳${req.amount} যোগ করা হয়েছে!`);
+            } else { alert("রিকোয়েস্ট বাতিল করা হয়েছে।"); }
+            addMoneyRequests.splice(index, 1);
+            saveDB('GLOBAL_ADDMONEY', addMoneyRequests);
+        }
+
+        // 🎯 আপডেট করা অ্যাকশন লজিক: ডিলিট না করে স্ট্যাটাস চেঞ্জ করা
+        function actionOrder(realIndex, newStatus) {
+            let orders = getDB('GLOBAL_ORDERS', []);
+            if(realIndex !== -1) {
+                orders[realIndex].status = newStatus;
+                if(newStatus === 'Canceled') {
+                    saveDB('USER_BALANCE', getDB('USER_BALANCE', 0) + orders[realIndex].price);
+                    alert(`অর্ডার বাতিল করা হয়েছে এবং ৳${orders[realIndex].price} রিফান্ড করা হয়েছে।`);
+                } else {
+                    alert("অর্ডারটি সফলভাবে ডেলিভারি করা হয়েছে (Success)!");
+                }
+                saveDB('GLOBAL_ORDERS', orders);
+            }
+        }
+
+        function addNewPackage() {
+            const game = document.getElementById('admGameSelect').value;
+            const name = document.getElementById('admPkgName').value.trim();
+            const price = parseInt(document.getElementById('admPkgPrice').value);
+            if(!name || !price) { alert('সবগুলো ঘর পূরণ করুন!'); return; }
+            let basePackages = getDB('GAME_PACKAGES', {});
+            if(!basePackages[game]) basePackages[game] = [];
+            basePackages[game].push({ p: name, pr: price });
+            saveDB('GAME_PACKAGES', basePackages);
+            alert(`${game}-এ নতুন প্যাকেজ যোগ হয়েছে!`);
+            document.getElementById('admPkgName').value = "";
+            document.getElementById('admPkgPrice').value = "";
+        }
+
+        function updateLiveNotice() {
+            localStorage.setItem('ADMIN_LIVE_MESSAGE', document.getElementById('adminNoticeInput').value);
+            alert('লাইভ নোটিশ আপডেট করা হয়েছে!');
+        }
+
+        function updateYoutubeBanner() {
+            let ytData = {
+                show: document.getElementById('ytShowHide').value === 'show',
+                question: document.getElementById('ytQuestion').value,
+                price: document.getElementById('ytPrice').value,
+                desc: document.getElementById('ytDesc').value,
+                features: document.getElementById('ytFeatures').value,
+                warning: document.getElementById('ytWarning').value,
+                phone: document.getElementById('ytPhone').value,
+                imo: document.getElementById('ytImo').value
+            };
+            saveDB('YOUTUBE_SERVICE_DATA', ytData);
+            alert('ইউটিউব ব্যানার আপডেট করা হয়েছে!');
+        }
+
+        function clearUserLogs() { saveDB('REALTIME_USER_LOGS', []); }
+    </script>
+</body>
+</html>
